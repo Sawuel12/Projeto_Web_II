@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 
 import api from "../services/api";
@@ -57,7 +56,7 @@ function CategoriasPage() {
 
   return (
     <section>
-      <h1>Categorias</h1>
+      <h1 className="mb-4 text-2xl font-bold text-gray-800">Categorias</h1>
 
       <CategoriaForm
         key={`${editando?.id ?? "novo"}-${versaoForm}`}
@@ -65,12 +64,10 @@ function CategoriasPage() {
         onCategoriaSalva={categoriaSalva}
       />
 
-      <hr />
-
       {loading ? (
-        <p>Carregando categorias...</p>
+        <p className="text-gray-600">Carregando categorias...</p>
       ) : erro ? (
-        <p style={{ color: "red" }}>{erro}</p>
+        <p className="text-red-600">{erro}</p>
       ) : (
         <CategoriaList
           categorias={categorias}

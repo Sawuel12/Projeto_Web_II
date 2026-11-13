@@ -1,8 +1,8 @@
-
 import { Link } from "react-router-dom";
 
 import type { Permissao } from "../types/permissoes";
 import PermissaoItem from "./PermissaoItem";
+import Botao from "./Botao";
 
 interface PermissaoListProps {
   permissoes: Permissao[];
@@ -13,37 +13,40 @@ interface PermissaoListProps {
 function PermissaoList({
   permissoes,
   onEditar,
-  onExcluir
+  onExcluir,
 }: PermissaoListProps) {
-
   if (permissoes.length === 0) {
-    return <p>Nenhuma permissão cadastrada.</p>;
+    return (
+      <p className="rounded-lg bg-white p-4 text-gray-600 shadow">
+        Nenhuma permissão cadastrada.
+      </p>
+    );
   }
 
   return (
-    <ul>
+    <ul className="divide-y divide-gray-200 rounded-lg bg-white shadow">
       {permissoes.map((permissao) => (
         <li
           key={permissao.id}
-          style={{ marginBottom: "10px" }}
+          className="flex flex-wrap items-center justify-between gap-2 p-4"
         >
           {/* LINK PARA OS DETALHES */}
           <Link
             to={`/permissoes/${permissao.id}`}
-            style={{ marginRight: "8px" }}
+            className="text-blue-600 hover:underline"
           >
             <PermissaoItem permissao={permissao} />
           </Link>
 
-          {/* EDITAR */}
-          <button onClick={() => onEditar(permissao)}>
-            Editar
-          </button>
+          <div className="flex gap-2">
+            <Botao variante="neutro" onClick={() => onEditar(permissao)}>
+              Editar
+            </Botao>
 
-          {/* EXCLUIR */}
-          <button onClick={() => onExcluir(permissao.id)}>
-            Excluir
-          </button>
+            <Botao variante="perigo" onClick={() => onExcluir(permissao.id)}>
+              Excluir
+            </Botao>
+          </div>
         </li>
       ))}
     </ul>

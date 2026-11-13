@@ -1,4 +1,6 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import Botao from "./Botao";
+import { obterSessao, sair, temPapel } from "../services/auth";
 
 const link = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-3 py-2 text-sm font-medium ${
@@ -6,6 +8,15 @@ const link = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 function Layout() {
+  const navigate = useNavigate();
+  const sessao = obterSessao();
+  const admin = temPapel("ADMIN");
+
+  function deslogar() {
+    sair();
+    navigate("/login");
+  }
+
   return (
     <div className="min-h-screen bg-gray-100">
       <nav className="bg-blue-600 shadow">
@@ -16,21 +27,39 @@ function Layout() {
             Home
           </NavLink>
 
-          <NavLink to="/usuarios" className={link}>
-            Usuários
-          </NavLink>
+          {admin && (
+            <NavLink to="/usuarios" className={link}>
+              Usuários
+            </NavLink>
+          )}
 
           <NavLink to="/categorias" className={link}>
             Categorias
           </NavLink>
 
-          <NavLink to="/permissoes" className={link}>
-            Permissões
-          </NavLink>
+          {admin && (
+            <NavLink to="/permissoes" className={link}>
+              Permissões
+            </NavLink>
+          )}
 
-          <NavLink to="/atribuir-permissoes" className={link}>
-            Atribuir Permissões
-          </NavLink>
+          {admin && (
+            <NavLink to="/atribuir-permissoes" className={link}>
+              Atribuir Permissões
+            </NavLink>
+          )}
+
+          <div className="ml-auto flex items-center gap-3">
+            {sessao && (
+              <span className="text-sm text-blue-100">
+                Olá, {sessao.nome}
+              </span>
+            )}
+
+            <Botao variante="neutro" onClick={deslogar}>
+              Sair
+            </Botao>
+          </div>
         </div>
       </nav>
 

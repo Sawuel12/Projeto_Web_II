@@ -1,8 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
 import type { Permissao } from "../types/permissoes";
+import Botao from "../components/Botao";
 
 function PermissaoDetailPage() {
   const { id } = useParams();
@@ -34,41 +34,48 @@ function PermissaoDetailPage() {
   }, [id]);
 
   if (carregando) {
-    return <p>Carregando permissão...</p>;
+    return <p className="text-gray-600">Carregando permissão...</p>;
   }
 
   if (erro || !permissao) {
     return (
-      <div>
-        <h1>Detalhes da permissão</h1>
-        <p>{erro ?? "Permissão não encontrada."}</p>
-        <button onClick={() => navigate("/permissoes")}>
+      <div className="max-w-md rounded-lg bg-white p-6 shadow">
+        <h1 className="mb-4 text-2xl font-bold text-gray-800">
+          Detalhes da permissão
+        </h1>
+
+        <p className="mb-4 text-red-600">
+          {erro ?? "Permissão não encontrada."}
+        </p>
+
+        <Botao variante="neutro" onClick={() => navigate("/permissoes")}>
           Voltar
-        </button>
+        </Botao>
       </div>
     );
   }
 
   return (
-    <div>
-      <h1>{permissao.nome}</h1>
+    <div className="max-w-md rounded-lg bg-white p-6 shadow">
+      <h1 className="mb-4 text-2xl font-bold text-gray-800">
+        {permissao.nome}
+      </h1>
 
-      <p>
+      <p className="text-gray-700">
         <strong>ID:</strong> {permissao.id}
       </p>
 
-      <p>
+      <p className="text-gray-700">
         <strong>Nome:</strong> {permissao.nome}
       </p>
 
-      <p>
-        <strong>Descrição:</strong>{" "}
-        {permissao.descricao || "Sem descrição"}
+      <p className="mb-4 text-gray-700">
+        <strong>Descrição:</strong> {permissao.descricao || "Sem descrição"}
       </p>
 
-      <button onClick={() => navigate("/permissoes")}>
+      <Botao variante="neutro" onClick={() => navigate("/permissoes")}>
         Voltar para permissões
-      </button>
+      </Botao>
     </div>
   );
 }

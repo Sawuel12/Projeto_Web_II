@@ -1,40 +1,36 @@
-
 package br.ueg.trindade.projeto_web2_fullstack.service;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.HashSet;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-
-import br.ueg.trindade.projeto_web2_fullstack.model.Usuarios;
 import br.ueg.trindade.projeto_web2_fullstack.model.Permissao;
-
-import br.ueg.trindade.projeto_web2_fullstack.repository.UsuarioRepository;
+import br.ueg.trindade.projeto_web2_fullstack.model.Usuarios;
 import br.ueg.trindade.projeto_web2_fullstack.repository.PermissaoRepository;
+import br.ueg.trindade.projeto_web2_fullstack.repository.UsuarioRepository;
 
 @Service
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PermissaoRepository permissaoRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    private final PasswordEncoder passwordEncoder =
-        new BCryptPasswordEncoder();
-
-    // INJEÇÃO DOS REPOSITORIES
+    // INJEÇÃO DOS REPOSITORIES E DO ENCODER
     public UsuarioService(
         UsuarioRepository usuarioRepository,
-        PermissaoRepository permissaoRepository
+        PermissaoRepository permissaoRepository,
+        PasswordEncoder passwordEncoder
     ) {
         this.usuarioRepository = usuarioRepository;
         this.permissaoRepository = permissaoRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // LISTAR TODOS OS USUÁRIOS

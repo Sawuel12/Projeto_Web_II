@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 
 import api from "../services/api";
@@ -8,7 +7,6 @@ import PermissaoForm from "../components/PermissaoForm";
 import PermissaoList from "../components/PermissaoList";
 
 function PermissoesPage() {
-
   const [permissoes, setPermissoes] = useState<Permissao[]>([]);
   const [editando, setEditando] = useState<Permissao | null>(null);
   const [loading, setLoading] = useState(true);
@@ -43,7 +41,6 @@ function PermissoesPage() {
       }
 
       await carregarPermissoes();
-
     } catch (error) {
       console.error("Erro ao excluir permissão:", error);
       alert("Erro ao excluir a permissão.");
@@ -59,7 +56,9 @@ function PermissoesPage() {
 
   return (
     <section>
-      <h1>Permissões do Sistema</h1>
+      <h1 className="mb-4 text-2xl font-bold text-gray-800">
+        Permissões do Sistema
+      </h1>
 
       <PermissaoForm
         key={`${editando?.id ?? "novo"}-${versaoForm}`}
@@ -67,12 +66,10 @@ function PermissoesPage() {
         onPermissaoSalva={permissaoSalva}
       />
 
-      <hr />
-
       {loading ? (
-        <p>Carregando permissões...</p>
+        <p className="text-gray-600">Carregando permissões...</p>
       ) : erro ? (
-        <p style={{ color: "red" }}>{erro}</p>
+        <p className="text-red-600">{erro}</p>
       ) : (
         <PermissaoList
           permissoes={permissoes}

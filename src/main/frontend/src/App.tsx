@@ -1,8 +1,9 @@
-
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Outlet } from "react-router-dom";
 
 import Layout from "./components/Layout";
+import RequireAuth from "./components/RequireAuth";
 
+import LoginPage from "./pages/LoginPages";
 import Home from "./pages/Home";
 import UsuariosPage from "./pages/UsuariosPage";
 import UsuarioDetailPage from "./pages/UsuarioDetailPage";
@@ -15,50 +16,56 @@ import CategoriaDetailPage from "./pages/CategoriaDetailPage";
 function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
+      {/* LOGIN (pública) */}
+      <Route path="/login" element={<LoginPage />} />
 
+      {/* ÁREA LOGADA */}
+      <Route
+        element={
+          <RequireAuth>
+            <Layout />
+          </RequireAuth>
+        }
+      >
         {/* PÁGINA INICIAL */}
         <Route path="/" element={<Home />} />
 
-        {/* USUÁRIOS */}
-        <Route path="/usuarios" element={<UsuariosPage />} />
-        <Route
-          path="/usuarios/:id"
-          element={<UsuarioDetailPage />}
-        />
+        {/* CATEGORIAS (qualquer usuário logado) */}
+        <Route path="/categorias" element={<CategoriasPage />} />
+        <Route path="/categorias/:id" element={<CategoriaDetailPage />} />
 
-        {/* CATEGORIAS */}
+        {/* SOMENTE ADMIN */}
         <Route
-          path="/categorias"
-          element={<CategoriasPage />}
-        />
-        <Route
-          path="/categorias/:id"
-          element={<CategoriaDetailPage />}
-        />
+          element={
+            <RequireAuth papel="ADMIN">
+              <Outlet />
+            </RequireAuth>
+          }
+        >
+          {/* USUÁRIOS */}
+          <Route path="/usuarios" element={<UsuariosPage />} />
+          <Route path="/usuarios/:id" element={<UsuarioDetailPage />} />
 
-        {/* PERMISSÕES */}
-        <Route
-          path="/permissoes"
-          element={<PermissoesPage />}
-        />
-        <Route
-          path="/permissoes/:id"
-          element={<PermissaoDetailPage />}
-        />
+          {/* PERMISSÕES */}
+          <Route path="/permissoes" element={<PermissoesPage />} />
+          <Route path="/permissoes/:id" element={<PermissaoDetailPage />} />
 
-        {/* ATRIBUIR PERMISSÕES A USUÁRIOS */}
-        <Route
-          path="/atribuir-permissoes"
-          element={<UsuarioPermissoesPage />}
-        />
+          {/* ATRIBUIR PERMISSÕES A USUÁRIOS */}
+          <Route
+            path="/atribuir-permissoes"
+            element={<UsuarioPermissoesPage />}
+          />
+        </Route>
 
         {/* PÁGINA NÃO ENCONTRADA */}
         <Route
           path="*"
-          element={<h1>Página não encontrada</h1>}
+          element={
+            <h1 className="text-2xl font-bold text-gray-800">
+              Página não encontrada
+            </h1>
+          }
         />
-
       </Route>
     </Routes>
   );
