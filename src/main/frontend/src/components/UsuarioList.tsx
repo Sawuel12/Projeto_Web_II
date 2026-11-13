@@ -1,8 +1,8 @@
-
 import { Link } from "react-router-dom";
 
 import type { Usuario } from "../types/usuario";
 import UsuarioItem from "./UsuarioItem";
+import Botao from "./Botao";
 
 interface UsuarioListProps {
   usuarios: Usuario[];
@@ -15,44 +15,47 @@ function UsuarioList({
   usuarios,
   onEditar,
   onExcluir,
-  onPermissoes
+  onPermissoes,
 }: UsuarioListProps) {
-
   if (usuarios.length === 0) {
-    return <p>Nenhum usuário cadastrado.</p>;
+    return (
+      <p className="rounded-lg bg-white p-4 text-gray-600 shadow">
+        Nenhum usuário cadastrado.
+      </p>
+    );
   }
 
   return (
-    <ul>
+    <ul className="divide-y divide-gray-200 rounded-lg bg-white shadow">
       {usuarios.map((usuario) => (
         <li
           key={usuario.id}
-          style={{ marginBottom: "10px" }}
+          className="flex flex-wrap items-center justify-between gap-2 p-4"
         >
-
           {/* LINK PARA OS DETALHES DO USUÁRIO */}
           <Link
             to={`/usuarios/${usuario.id}`}
-            style={{ marginRight: "8px" }}
+            className="text-blue-600 hover:underline"
           >
             <UsuarioItem usuario={usuario} />
           </Link>
 
-          {/* EDITAR USUÁRIO */}
-          <button onClick={() => onEditar(usuario)}>
-            Editar
-          </button>
+          <div className="flex gap-2">
+            {/* EDITAR USUÁRIO */}
+            <Botao variante="neutro" onClick={() => onEditar(usuario)}>
+              Editar
+            </Botao>
 
-          {/* EXCLUIR USUÁRIO */}
-          <button onClick={() => onExcluir(usuario.id)}>
-            Excluir
-          </button>
+            {/* ABRIR PERMISSÕES DO USUÁRIO */}
+            <Botao onClick={() => onPermissoes(usuario.id)}>
+              Permissões
+            </Botao>
 
-          {/* ABRIR PERMISSÕES DO USUÁRIO */}
-          <button onClick={() => onPermissoes(usuario.id)}>
-            Permissões
-          </button>
-
+            {/* EXCLUIR USUÁRIO */}
+            <Botao variante="perigo" onClick={() => onExcluir(usuario.id)}>
+              Excluir
+            </Botao>
+          </div>
         </li>
       ))}
     </ul>

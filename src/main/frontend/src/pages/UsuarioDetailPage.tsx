@@ -2,29 +2,42 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import type { Usuario } from "../types/usuario";
+import Botao from "../components/Botao";
+
 function UsuarioDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [usuario, setUsuario] = useState<Usuario | null>(null);
+
   useEffect(() => {
     api.get<Usuario>(`/usuarios/${id}`).then((resposta) => {
       setUsuario(resposta.data);
     });
   }, [id]);
+
   if (!usuario) {
-    return <p>Carregando...</p>;
+    return <p className="text-gray-600">Carregando...</p>;
   }
+
   return (
-    <div>
-      <h1>{usuario.nome}</h1>
-      <p>
+    <div className="max-w-md rounded-lg bg-white p-6 shadow">
+      <h1 className="mb-4 text-2xl font-bold text-gray-800">
+        {usuario.nome}
+      </h1>
+
+      <p className="text-gray-700">
         <strong>Username:</strong> {usuario.username}
       </p>
-      <p>
+
+      <p className="mb-4 text-gray-700">
         <strong>E-mail:</strong> {usuario.email}
       </p>
-      <button onClick={() => navigate("/usuarios")}>Voltar</button>
+
+      <Botao variante="neutro" onClick={() => navigate("/usuarios")}>
+        Voltar
+      </Botao>
     </div>
   );
 }
+
 export default UsuarioDetailPage;

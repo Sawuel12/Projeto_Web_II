@@ -1,24 +1,40 @@
-
 import { NavLink, Outlet } from "react-router-dom";
+
+const link = ({ isActive }: { isActive: boolean }) =>
+  `rounded-md px-3 py-2 text-sm font-medium ${
+    isActive ? "bg-blue-800 text-white" : "text-blue-100 hover:bg-blue-500"
+  }`;
 
 function Layout() {
   return (
-    <div>
-      <nav>
-        <NavLink to="/">Home</NavLink>
+    <div className="min-h-screen bg-gray-100">
+      <nav className="bg-blue-600 shadow">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-3">
+          <span className="mr-4 text-lg font-bold text-white">Sistema</span>
 
-        <NavLink to="/usuarios">Usuários</NavLink>
+          <NavLink to="/" end className={link}>
+            Home
+          </NavLink>
 
-        <NavLink to="/categorias">Categorias</NavLink>
+          <NavLink to="/usuarios" className={link}>
+            Usuários
+          </NavLink>
 
-        <NavLink to="/permissoes">Permissões</NavLink>
+          <NavLink to="/categorias" className={link}>
+            Categorias
+          </NavLink>
 
-        <NavLink to="/atribuir-permissoes">
-          Atribuir Permissões
-        </NavLink>
+          <NavLink to="/permissoes" className={link}>
+            Permissões
+          </NavLink>
+
+          <NavLink to="/atribuir-permissoes" className={link}>
+            Atribuir Permissões
+          </NavLink>
+        </div>
       </nav>
 
-      <main>
+      <main className="mx-auto max-w-5xl p-4">
         <Outlet />
       </main>
     </div>

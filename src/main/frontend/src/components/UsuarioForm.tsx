@@ -1,13 +1,16 @@
-
 import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import type { Usuario } from "../types/usuario";
+import Botao from "./Botao";
 
 interface UsuarioFormProps {
   onUsuarioSalvo: () => void;
   usuarioEditando?: Usuario | null;
 }
+
+const campo =
+  "rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none";
 
 function UsuarioForm({
   onUsuarioSalvo,
@@ -41,8 +44,12 @@ function UsuarioForm({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form
+      onSubmit={handleSubmit}
+      className="mb-6 grid gap-3 rounded-lg bg-white p-4 shadow md:grid-cols-2"
+    >
       <input
+        className={campo}
         value={nome}
         onChange={(e) => setNome(e.target.value)}
         placeholder="Nome"
@@ -50,6 +57,7 @@ function UsuarioForm({
       />
 
       <input
+        className={campo}
         value={username}
         onChange={(e) => setUsername(e.target.value)}
         placeholder="Username"
@@ -57,6 +65,7 @@ function UsuarioForm({
       />
 
       <input
+        className={campo}
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
@@ -66,6 +75,7 @@ function UsuarioForm({
 
       {!usuarioEditando && (
         <input
+          className={campo}
           type="password"
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
@@ -76,9 +86,9 @@ function UsuarioForm({
         />
       )}
 
-      <button type="submit">
+      <Botao type="submit" className="md:col-span-2 md:justify-self-start">
         {usuarioEditando ? "Salvar alterações" : "Cadastrar"}
-      </button>
+      </Botao>
     </form>
   );
 }

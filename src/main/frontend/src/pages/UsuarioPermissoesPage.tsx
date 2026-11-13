@@ -1,19 +1,17 @@
-
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import api from "../services/api";
 import type { Usuario } from "../types/usuario";
 import type { Permissao } from "../types/permissoes";
+import Botao from "../components/Botao";
 
 function UsuarioPermissoesPage() {
-
   // RECEBER O ID DO USUÁRIO PELA URL
   const [searchParams, setSearchParams] = useSearchParams();
   const idNaUrl = searchParams.get("usuarioId");
-  const usuarioId = idNaUrl && /^\d+$/.test(idNaUrl)
-    ? Number(idNaUrl)
-    : null;
+  const usuarioId =
+    idNaUrl && /^\d+$/.test(idNaUrl) ? Number(idNaUrl) : null;
 
   // DADOS DO BANCO
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
@@ -38,25 +36,21 @@ function UsuarioPermissoesPage() {
 
     async function carregarDados() {
       try {
-        const [respostaUsuarios, respostaPermissoes] =
-          await Promise.all([
-            api.get<Usuario[]>("/usuarios"),
-            api.get<Permissao[]>("/permissoes")
-          ]);
+        const [respostaUsuarios, respostaPermissoes] = await Promise.all([
+          api.get<Usuario[]>("/usuarios"),
+          api.get<Permissao[]>("/permissoes"),
+        ]);
 
         if (!ativo) return;
 
         setUsuarios(respostaUsuarios.data);
         setPermissoes(respostaPermissoes.data);
         setErroInicial("");
-
       } catch (error) {
         console.error("Erro ao carregar dados:", error);
 
         if (ativo) {
-          setErroInicial(
-            "Não foi possível carregar usuários e permissões."
-          );
+          setErroInicial("Não foi possível carregar usuários e permissões.");
         }
       } finally {
         if (ativo) setCarregando(false);
@@ -95,23 +89,16 @@ function UsuarioPermissoesPage() {
 
         if (!ativo) return;
 
-        const ids = resposta.data.permissoes?.map(
-          (permissao) => permissao.id
-        ) ?? [];
+        const ids =
+          resposta.data.permissoes?.map((permissao) => permissao.id) ?? [];
 
         setIdsSelecionados(ids);
         setSelecaoValida(true);
-
       } catch (error) {
-        console.error(
-          "Erro ao buscar permissões do usuário:",
-          error
-        );
+        console.error("Erro ao buscar permissões do usuário:", error);
 
         if (ativo) {
-          setErroSelecao(
-            "Não foi possível carregar as permissões do usuário."
-          );
+          setErroSelecao("Não foi possível carregar as permissões do usuário.");
         }
       } finally {
         if (ativo) setCarregandoSelecao(false);
@@ -127,9 +114,7 @@ function UsuarioPermissoesPage() {
 
   // SELECIONAR USUÁRIO E ATUALIZAR A URL
   function selecionarUsuario(valor: string) {
-    setSearchParams(
-      valor === "" ? {} : { usuarioId: valor }
-    );
+    setSearchParams(valor === "" ? {} : { usuarioId: valor });
 
     setIdsSelecionados([]);
     setSelecaoValida(false);
@@ -167,13 +152,9 @@ function UsuarioPermissoesPage() {
     setMensagem("");
 
     try {
-      await api.put(
-        `/usuarios/${usuarioId}/permissoes`,
-        idsSelecionados
-      );
+      await api.put(`/usuarios/${usuarioId}/permissoes`, idsSelecionados);
 
       setMensagem("Permissões salvas com sucesso!");
-
     } catch (error) {
       console.error("Erro ao salvar permissões:", error);
       setErroSalvar("Não foi possível salvar as permissões.");
@@ -192,90 +173,84 @@ function UsuarioPermissoesPage() {
     Boolean(erroInicial);
 
   return (
-    <section>
-      <h1>Atribuir Permissões</h1>
+    <section className="rounded-lg bg-white p-6 shadow">
+      <h1 className="mb-1 text-2xl font-bold text-gray-800">
+        Atribuir Permissões
+      </h1>
 
-      <p>Selecione um usuário e defina suas permissões.</p>
+      <p className="mb-4 text-gray-600">
+        Selecione um usuário e defina suas permissões.
+      </p>
 
       {/* SELECIONAR USUÁRIO */}
-      <div style={{ marginTop: "20px" }}>
-        <label htmlFor="usuarioPermissoes">
-          Usuário:{" "}
-        </label>
+      <label
+        htmlFor="usuarioPermissoes"
+        className="mb-1 block text-sm font-medium text-gray-700"
+      >
+        Usuário
+      </label>
 
-        <select
-          id="usuarioPermissoes"
-          value={usuarioId ?? ""}
-          onChange={(e) => selecionarUsuario(e.target.value)}
-          disabled={
-            carregando ||
-            salvando ||
-            Boolean(erroInicial)
-          }
-        >
-          <option value="">Selecione um usuário...</option>
+      <select
+        id="usuarioPermissoes"
+        className="mb-4 w-full rounded-md border border-gray-300 px-3 py-2 disabled:opacity-50"
+        value={usuarioId ?? ""}
+        onChange={(e) => selecionarUsuario(e.target.value)}
+        disabled={carregando || salvando || Boolean(erroInicial)}
+      >
+        <option value="">Selecione um usuário...</option>
 
-          {usuarios.map((usuario) => (
-            <option key={usuario.id} value={usuario.id}>
-              {usuario.nome} ({usuario.username})
-            </option>
-          ))}
-        </select>
-      </div>
+        {usuarios.map((usuario) => (
+          <option key={usuario.id} value={usuario.id}>
+            {usuario.nome} ({usuario.username})
+          </option>
+        ))}
+      </select>
 
       {/* PERMISSÕES DISPONÍVEIS */}
       <fieldset
-        style={{ marginTop: "20px" }}
+        className="mb-4 rounded-md border border-gray-300 p-4"
         disabled={bloqueado}
       >
-        <legend>Permissões disponíveis</legend>
+        <legend className="px-2 text-sm font-medium text-gray-700">
+          Permissões disponíveis
+        </legend>
 
         {permissoes.length === 0 && (
-          <p>Nenhuma permissão cadastrada.</p>
+          <p className="text-gray-500">Nenhuma permissão cadastrada.</p>
         )}
 
         {permissoes.map((permissao) => (
-          <label
-            key={permissao.id}
-            style={{
-              display: "block",
-              marginBottom: "10px"
-            }}
-          >
+          <label key={permissao.id} className="flex items-center gap-2 py-1">
             <input
               type="checkbox"
               checked={idsSelecionados.includes(permissao.id)}
               onChange={() => alternarPermissao(permissao.id)}
-            />{" "}
+            />
 
-            {permissao.nome} — {permissao.descricao}
+            <span>
+              <strong>{permissao.nome}</strong> — {permissao.descricao}
+            </span>
           </label>
         ))}
       </fieldset>
 
       {/* CARREGAMENTO */}
       {carregandoSelecao && (
-        <p>Carregando permissões do usuário...</p>
-      )}
-
-      {/* SALVAR */}
-      <button
-        style={{ marginTop: "15px" }}
-        onClick={salvarPermissoes}
-        disabled={bloqueado}
-      >
-        {salvando ? "Salvando..." : "Salvar permissões"}
-      </button>
-
-      {/* MENSAGENS */}
-      {mensagem && (
-        <p style={{ color: "green", marginTop: "10px" }}>
-          {mensagem}
+        <p className="mb-3 text-gray-600">
+          Carregando permissões do usuário...
         </p>
       )}
 
+      {/* SALVAR */}
+      <Botao onClick={salvarPermissoes} disabled={bloqueado}>
+        {salvando ? "Salvando..." : "Salvar permissões"}
+      </Botao>
+
+      {/* MENSAGENS */}
+      {mensagem && <p className="mt-3 text-green-600">{mensagem}</p>}
+
       {(erroInicial || erroSelecao || erroSalvar) && (
-        <p style={{ color: "red", marginTop: "10px" }}>
+        <p className="mt-3 text-red-600">
           {erroInicial || erroSelecao || erroSalvar}
         </p>
       )}

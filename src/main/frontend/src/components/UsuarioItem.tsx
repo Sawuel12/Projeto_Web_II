@@ -1,14 +1,18 @@
 import type { Usuario } from "../types/usuario";
+
 interface UsuarioItemProps {
-    usuario: Usuario;
+  usuario: Usuario;
 }
 
 function UsuarioItem({ usuario }: UsuarioItemProps) {
-    return (
-        <span>
-        <strong>{usuario.nome}</strong> ({usuario.username}) — {usuario.email}
-        </span>
-    );
+  return (
+    <span>
+      <span className="font-medium">{usuario.nome}</span>{" "}
+      <span className="text-gray-500">
+        ({usuario.username}) — {usuario.email}
+      </span>
+    </span>
+  );
 }
 
 export default UsuarioItem;

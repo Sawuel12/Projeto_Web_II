@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -66,7 +65,9 @@ function UsuariosPage() {
 
   return (
     <section>
-      <h1>Usuários cadastrados</h1>
+      <h1 className="mb-4 text-2xl font-bold text-gray-800">
+        Usuários cadastrados
+      </h1>
 
       <UsuarioForm
         key={`${editando?.id ?? "novo"}-${versaoForm}`}
@@ -74,12 +75,10 @@ function UsuariosPage() {
         onUsuarioSalvo={usuarioSalvo}
       />
 
-      <hr />
-
       {loading ? (
-        <p>Carregando usuários...</p>
+        <p className="text-gray-600">Carregando usuários...</p>
       ) : erro ? (
-        <p style={{ color: "red" }}>{erro}</p>
+        <p className="text-red-600">{erro}</p>
       ) : (
         <UsuarioList
           usuarios={usuarios}
