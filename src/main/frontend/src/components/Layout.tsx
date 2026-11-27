@@ -21,10 +21,20 @@ function Layout() {
     <div className="min-h-screen bg-gray-100">
       <nav className="bg-blue-600 shadow">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-3">
-          <span className="mr-4 text-lg font-bold text-white">Sistema</span>
+          <span className="mr-4 text-lg font-bold text-white">
+            Catálogo de Filmes
+          </span>
 
           <NavLink to="/" end className={link}>
             Home
+          </NavLink>
+
+          <NavLink to="/filmes" className={link}>
+            Filmes
+          </NavLink>
+
+          <NavLink to="/avaliacoes" className={link}>
+            Avaliações
           </NavLink>
 
           {admin && (

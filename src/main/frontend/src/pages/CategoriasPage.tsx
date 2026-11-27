@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import api from "../services/api";
+import { mensagemDeErro } from "../services/erro";
 import type { Categoria } from "../types/categoria";
 
 import CategoriaForm from "../components/CategoriaForm";
@@ -43,7 +44,7 @@ function CategoriasPage() {
       await carregarCategorias();
     } catch (error) {
       console.error("Erro ao excluir categoria:", error);
-      alert("Erro ao excluir a categoria.");
+      alert(mensagemDeErro(error, "Erro ao excluir a categoria."));
     }
   }
 
@@ -56,7 +57,13 @@ function CategoriasPage() {
 
   return (
     <section>
-      <h1 className="mb-4 text-2xl font-bold text-gray-800">Categorias</h1>
+      <h1 className="mb-1 text-2xl font-bold text-gray-800">
+        Categorias de filmes
+      </h1>
+
+      <p className="mb-4 text-gray-600">
+        As categorias são os gêneros que você escolhe ao cadastrar um filme.
+      </p>
 
       <CategoriaForm
         key={`${editando?.id ?? "novo"}-${versaoForm}`}

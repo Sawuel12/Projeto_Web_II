@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import api from "../services/api";
+import { mensagemDeErro } from "../services/erro";
 import type { Usuario } from "../types/usuario";
 
 import UsuarioForm from "../components/UsuarioForm";
@@ -47,7 +48,7 @@ function UsuariosPage() {
       await carregarUsuarios();
     } catch (error) {
       console.error("Erro ao excluir usuário:", error);
-      alert("Erro ao excluir o usuário.");
+      alert(mensagemDeErro(error, "Erro ao excluir o usuário."));
     }
   }
 

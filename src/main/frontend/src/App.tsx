@@ -5,6 +5,8 @@ import RequireAuth from "./components/RequireAuth";
 
 import LoginPage from "./pages/LoginPages";
 import Home from "./pages/Home";
+import FilmesPage from "./pages/FilmesPage";
+import AvaliacoesPage from "./pages/AvaliacoesPage";
 import UsuariosPage from "./pages/UsuariosPage";
 import UsuarioDetailPage from "./pages/UsuarioDetailPage";
 import UsuarioPermissoesPage from "./pages/UsuarioPermissoesPage";
@@ -29,6 +31,12 @@ function App() {
       >
         {/* PÁGINA INICIAL */}
         <Route path="/" element={<Home />} />
+
+        {/* FILMES (qualquer usuário logado) */}
+        <Route path="/filmes" element={<FilmesPage />} />
+
+        {/* AVALIAÇÕES (qualquer usuário logado) */}
+        <Route path="/avaliacoes" element={<AvaliacoesPage />} />
 
         {/* CATEGORIAS (qualquer usuário logado) */}
         <Route path="/categorias" element={<CategoriasPage />} />

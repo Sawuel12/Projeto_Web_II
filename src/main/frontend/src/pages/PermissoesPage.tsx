@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import api from "../services/api";
+import { mensagemDeErro } from "../services/erro";
 import type { Permissao } from "../types/permissoes";
 
 import PermissaoForm from "../components/PermissaoForm";
@@ -43,7 +44,7 @@ function PermissoesPage() {
       await carregarPermissoes();
     } catch (error) {
       console.error("Erro ao excluir permissão:", error);
-      alert("Erro ao excluir a permissão.");
+      alert(mensagemDeErro(error, "Erro ao excluir a permissão."));
     }
   }
 
