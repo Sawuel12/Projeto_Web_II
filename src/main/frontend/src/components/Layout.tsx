@@ -30,11 +30,7 @@ function Layout() {
           </NavLink>
 
           <NavLink to="/filmes" className={link}>
-            Filmes
-          </NavLink>
-
-          <NavLink to="/avaliacoes" className={link}>
-            Avaliações
+            Meu catálogo
           </NavLink>
 
           {admin && (

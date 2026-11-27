@@ -1,6 +1,7 @@
 package br.ueg.trindade.projeto_web2_fullstack.config;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -35,6 +36,9 @@ public class ConfiguracaoInicial {
         return args -> {
             carregarUsuarios(usuarios, permissoes, encoder);
             carregarExemplos(usuarios, categorias, filmes, avaliacoes);
+
+            // Filmes antigos (sem data de modificação) recebem a data de agora
+            filmes.preencherDatasVazias(LocalDateTime.now());
         };
     }
 

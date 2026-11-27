@@ -1,6 +1,6 @@
-import axios from "axios";
 import { type FormEvent, useState } from "react";
 import api from "../services/api";
+import { mensagemDeErro } from "../services/erro";
 import type { Categoria } from "../types/categoria";
 import type { Filme } from "../types/filme";
 import Botao from "./Botao";
@@ -14,18 +14,6 @@ interface FilmeFormProps {
 const campo =
   "rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none";
 
-// MENSAGEM QUE O BACK-END MANDOU (ou uma mensagem padrão)
-function mensagemDeErro(error: unknown) {
-  if (axios.isAxiosError<{ detail?: string; message?: string }>(error)) {
-    const dados = error.response?.data;
-
-    if (dados?.detail) return dados.detail;
-    if (dados?.message) return dados.message;
-  }
-
-  return "Erro ao salvar o filme.";
-}
-
 function FilmeForm({
   onFilmeSalvo,
   filmeEditando,
@@ -36,6 +24,8 @@ function FilmeForm({
   const [categoriaId, setCategoriaId] = useState(
     filmeEditando?.categoria ? String(filmeEditando.categoria.id) : ""
   );
+  const [nota, setNota] = useState("");
+  const [opiniao, setOpiniao] = useState("");
 
   // SÓ MOSTRA CATEGORIAS ATIVAS (mantém a do filme que está sendo editado)
   const opcoes = categorias.filter(
@@ -57,20 +47,21 @@ function FilmeForm({
       if (filmeEditando) {
         await api.put(`/filmes/${filmeEditando.id}`, dados);
       } else {
-        await api.post("/filmes", dados);
+        // NO CADASTRO O FILME JÁ NASCE COM A PRIMEIRA NOTA E OPINIÃO
+        await api.post("/filmes", { ...dados, nota: Number(nota), opiniao });
       }
 
       onFilmeSalvo();
     } catch (error) {
       console.error("Erro ao salvar filme:", error);
-      alert(mensagemDeErro(error));
+      alert(mensagemDeErro(error, "Erro ao salvar o filme."));
     }
   }
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="mb-6 grid gap-3 rounded-lg bg-white p-4 shadow md:grid-cols-2"
+      className="grid gap-3 rounded-lg bg-white p-4 shadow md:grid-cols-2"
     >
       <input
         className={campo}
@@ -94,6 +85,26 @@ function FilmeForm({
         ))}
       </select>
 
+      {/* NOTA: só aparece ao cadastrar (depois, as notas ficam em "Avaliações") */}
+      {!filmeEditando && (
+        <select
+          className={campo}
+          value={nota}
+          onChange={(e) => setNota(e.target.value)}
+          required
+        >
+          <option value="" disabled>
+            Sua nota (0 a 10)
+          </option>
+
+          {Array.from({ length: 11 }, (_, valor) => (
+            <option key={valor} value={valor}>
+              {valor}
+            </option>
+          ))}
+        </select>
+      )}
+
       <textarea
         className={`${campo} md:col-span-2`}
         value={descricao}
@@ -102,6 +113,18 @@ function FilmeForm({
         rows={3}
         maxLength={1000}
       />
+
+      {/* OPINIÃO: só aparece ao cadastrar (depois, fica em "Avaliações") */}
+      {!filmeEditando && (
+        <textarea
+          className={`${campo} md:col-span-2`}
+          value={opiniao}
+          onChange={(e) => setOpiniao(e.target.value)}
+          placeholder="O que você achou do filme? (opcional)"
+          rows={3}
+          maxLength={2000}
+        />
+      )}
 
       <Botao type="submit" className="md:col-span-2 md:justify-self-start">
         {filmeEditando ? "Salvar alterações" : "Cadastrar"}

@@ -1,4 +1,4 @@
-import { Routes, Route, Outlet } from "react-router-dom";
+import { Routes, Route, Outlet, Navigate } from "react-router-dom";
 
 import Layout from "./components/Layout";
 import RequireAuth from "./components/RequireAuth";
@@ -6,7 +6,6 @@ import RequireAuth from "./components/RequireAuth";
 import LoginPage from "./pages/LoginPages";
 import Home from "./pages/Home";
 import FilmesPage from "./pages/FilmesPage";
-import AvaliacoesPage from "./pages/AvaliacoesPage";
 import UsuariosPage from "./pages/UsuariosPage";
 import UsuarioDetailPage from "./pages/UsuarioDetailPage";
 import UsuarioPermissoesPage from "./pages/UsuarioPermissoesPage";
@@ -32,11 +31,14 @@ function App() {
         {/* PÁGINA INICIAL */}
         <Route path="/" element={<Home />} />
 
-        {/* FILMES (qualquer usuário logado) */}
+        {/* CATÁLOGO DE FILMES + AVALIAÇÕES NO POP-UP (qualquer usuário logado) */}
         <Route path="/filmes" element={<FilmesPage />} />
 
-        {/* AVALIAÇÕES (qualquer usuário logado) */}
-        <Route path="/avaliacoes" element={<AvaliacoesPage />} />
+        {/* ROTA ANTIGA: as avaliações agora ficam dentro do catálogo */}
+        <Route
+          path="/avaliacoes"
+          element={<Navigate to="/filmes" replace />}
+        />
 
         {/* CATEGORIAS (qualquer usuário logado) */}
         <Route path="/categorias" element={<CategoriasPage />} />

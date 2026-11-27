@@ -27,14 +27,7 @@ function Home() {
           to="/filmes"
           className={`${botaoLink} bg-blue-600 hover:bg-blue-700`}
         >
-          Meus filmes
-        </Link>
-
-        <Link
-          to="/avaliacoes"
-          className={`${botaoLink} bg-blue-600 hover:bg-blue-700`}
-        >
-          Avaliações
+          Meu catálogo
         </Link>
 
         <Link

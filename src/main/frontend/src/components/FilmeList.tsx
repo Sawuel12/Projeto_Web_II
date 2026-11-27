@@ -1,16 +1,20 @@
-import { Link } from "react-router-dom";
-
 import type { Filme } from "../types/filme";
 import FilmeItem from "./FilmeItem";
 import Botao from "./Botao";
 
 interface FilmeListProps {
   filmes: Filme[];
+  onAvaliacoes: (filme: Filme) => void;
   onEditar: (filme: Filme) => void;
   onExcluir: (id: number) => void;
 }
 
-function FilmeList({ filmes, onEditar, onExcluir }: FilmeListProps) {
+function FilmeList({
+  filmes,
+  onAvaliacoes,
+  onEditar,
+  onExcluir,
+}: FilmeListProps) {
   if (filmes.length === 0) {
     return (
       <p className="rounded-lg bg-white p-4 text-gray-600 shadow">
@@ -29,13 +33,8 @@ function FilmeList({ filmes, onEditar, onExcluir }: FilmeListProps) {
           <FilmeItem filme={filme} />
 
           <div className="flex gap-2">
-            {/* ABRIR AS AVALIAÇÕES DO FILME */}
-            <Link
-              to={`/avaliacoes?filmeId=${filme.id}`}
-              className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
-            >
-              Avaliações
-            </Link>
+            {/* ABRIR O POP-UP COM AS AVALIAÇÕES DO FILME */}
+            <Botao onClick={() => onAvaliacoes(filme)}>Avaliações</Botao>
 
             <Botao variante="neutro" onClick={() => onEditar(filme)}>
               Editar

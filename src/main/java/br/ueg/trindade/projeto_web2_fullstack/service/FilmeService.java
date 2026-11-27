@@ -1,14 +1,18 @@
 package br.ueg.trindade.projeto_web2_fullstack.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import br.ueg.trindade.projeto_web2_fullstack.model.Avaliacao;
 import br.ueg.trindade.projeto_web2_fullstack.model.Filme;
 import br.ueg.trindade.projeto_web2_fullstack.model.FilmeRequest;
 import br.ueg.trindade.projeto_web2_fullstack.model.Usuarios;
+import br.ueg.trindade.projeto_web2_fullstack.repository.AvaliacaoRepository;
 import br.ueg.trindade.projeto_web2_fullstack.repository.CategoriaRepository;
 import br.ueg.trindade.projeto_web2_fullstack.repository.FilmeRepository;
 import br.ueg.trindade.projeto_web2_fullstack.repository.UsuarioRepository;
@@ -19,16 +23,19 @@ public class FilmeService {
     private final FilmeRepository filmeRepository;
     private final UsuarioRepository usuarioRepository;
     private final CategoriaRepository categoriaRepository;
+    private final AvaliacaoRepository avaliacaoRepository;
 
     // INJEÇÃO DOS REPOSITORIES
     public FilmeService(
         FilmeRepository filmeRepository,
         UsuarioRepository usuarioRepository,
-        CategoriaRepository categoriaRepository
+        CategoriaRepository categoriaRepository,
+        AvaliacaoRepository avaliacaoRepository
     ) {
         this.filmeRepository = filmeRepository;
         this.usuarioRepository = usuarioRepository;
         this.categoriaRepository = categoriaRepository;
+        this.avaliacaoRepository = avaliacaoRepository;
     }
 
     // LISTAR OS FILMES DO USUÁRIO LOGADO
@@ -47,10 +54,12 @@ public class FilmeService {
             );
     }
 
-    // CADASTRAR FILME
+    // CADASTRAR FILME (já com a primeira nota e opinião)
+    @Transactional
     public Filme cadastrar(FilmeRequest dados, String username) {
 
         validar(dados);
+        validarAvaliacaoInicial(dados.nota(), dados.opiniao());
 
         Usuarios dono = usuarioRepository.findByUsername(username)
             .orElseThrow(() ->
@@ -64,10 +73,27 @@ public class FilmeService {
         filme.setDono(dono);
         preencher(filme, dados);
 
-        return filmeRepository.save(filme);
+        Filme salvo = filmeRepository.save(filme);
+
+        // PRIMEIRA AVALIAÇÃO DO FILME
+        Avaliacao avaliacao = new Avaliacao();
+        avaliacao.setFilme(salvo);
+        avaliacao.setNota(dados.nota());
+        avaliacao.setOpiniao(
+            dados.opiniao() != null && !dados.opiniao().isBlank()
+                ? dados.opiniao().trim()
+                : null
+        );
+        avaliacao.setDataAssistido(LocalDate.now());
+        avaliacaoRepository.save(avaliacao);
+
+        // MANTÉM A LISTA EM MEMÓRIA ATUALIZADA (para o JSON da resposta)
+        salvo.getAvaliacoes().add(avaliacao);
+
+        return salvo;
     }
 
-    // ATUALIZAR FILME
+    // ATUALIZAR FILME (nota e opinião não mudam aqui: ficam nas avaliações)
     public Filme atualizar(Long id, FilmeRequest dados, String username) {
 
         validar(dados);
@@ -119,6 +145,24 @@ public class FilmeService {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
                 "A descrição deve ter no máximo 1000 caracteres."
+            );
+        }
+    }
+
+    // VALIDAR A NOTA E A OPINIÃO INFORMADAS NO CADASTRO
+    private void validarAvaliacaoInicial(Integer nota, String opiniao) {
+
+        if (nota == null || nota < 0 || nota > 10) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Informe a nota do filme (de 0 a 10)."
+            );
+        }
+
+        if (opiniao != null && opiniao.length() > 2000) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "A opinião deve ter no máximo 2000 caracteres."
             );
         }
     }
